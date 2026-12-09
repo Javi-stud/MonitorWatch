@@ -1,0 +1,48 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: monitorwatch-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-monitorwatch}
+      MYSQL_USER: ${MYSQL_USER:-monitorwatch}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-monitorwatch_pass}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-monitorwatch_root_pass}
+    ports:
+      - "${MYSQL_PORT:-3306}:3306"
+    volumes:
+      - monitorwatch_mysql_data:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-monitorwatch_root_pass}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  server:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: monitorwatch-server
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      APP_NAME: ${APP_NAME:-MonitorWatch Central Server}
+      SERVER_HOST: 0.0.0.0
+      SERVER_PORT: 8005
+      DATABASE_URL: mysql+pymysql://${MYSQL_USER:-monitorwatch}:${MYSQL_PASSWORD:-monitorwatch_pass}@mysql:3306/${MYSQL_DATABASE:-monitorwatch}
+      AGENT_API_KEY: ${AGENT_API_KEY:-change-me-agent-api-key}
+      ADMIN_API_KEY: ${ADMIN_API_KEY:-}
+      HEARTBEAT_INTERVAL_SECONDS: ${HEARTBEAT_INTERVAL_SECONDS:-30}
+      DISCONNECTION_TIMEOUT_SECONDS: ${DISCONNECTION_TIMEOUT_SECONDS:-90}
+      LATEST_AGENT_VERSION: ${LATEST_AGENT_VERSION:-1.0.0}
+      CORS_ORIGINS: ${CORS_ORIGINS:-*}
+      FRONTEND_DIR: /app/frontend
+    ports:
+      - "${SERVER_PORT:-8005}:8005"
+
+volumes:
+  monitorwatch_mysql_data:

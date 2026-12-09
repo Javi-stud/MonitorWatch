@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MonitorWatch — Laboratory Administration Console</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/logo.svg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Apply saved/system theme before first paint to avoid a flash -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("monitorwatch_theme");
+        var dark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <div class="app-shell">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="brand-header">
+        <img src="/assets/logo.svg" alt="" class="brand-logo" width="34" height="34" />
+        <div class="brand-text">
+          <span class="brand-name">MonitorWatch</span>
+          <span class="brand-sub">Laboratory Administration</span>
+        </div>
+      </div>
+
+      <nav class="nav-bar" aria-label="Primary navigation">
+        <div class="nav-label">Monitoring</div>
+        <div class="nav-list" id="nav-list">
+          <button type="button" class="nav-item active" data-view="overview">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+            <span>Overview</span>
+          </button>
+          <button type="button" class="nav-item" data-view="computers">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+            <span>Computers</span>
+            <span class="nav-badge" id="badge-computers">0</span>
+          </button>
+          <button type="button" class="nav-item" data-view="software">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>
+            <span>Installed software</span>
+          </button>
+          <button type="button" class="nav-item" data-view="files">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>
+            <span>File activity</span>
+          </button>
+          <button type="button" class="nav-item" data-view="events">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+            <span>Events &amp; sessions</span>
+          </button>
+          <button type="button" class="nav-item" data-view="reports">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15v3M12 9v9M17 5v13"/></svg>
+            <span>Activity reports</span>
+          </button>
+        </div>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="server-pill" id="server-health-pill" role="status">
+          <span class="pulse-dot" id="server-health-dot"></span>
+          <span id="server-health-label">Connecting</span>
+        </div>
+        <div class="foot-row">
+          <label class="toggle-control" title="Refresh dashboard data automatically every 15 seconds">
+            <input type="checkbox" id="auto-refresh-toggle" checked />
+            <span>Auto-refresh (15s)</span>
+          </label>
+          <button type="button" class="btn btn-side" id="theme-toggle-btn" aria-label="Toggle dark mode" title="Toggle dark mode">
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <div class="main-area">
+      <div class="workspace">
+        <header class="page-hero">
+          <div class="page-header">
+            <h1 class="view-title" id="view-title">Laboratory overview</h1>
+            <p class="view-subtitle" id="view-subtitle">Live workstation telemetry, software changes, and file detections</p>
+          </div>
+          <div class="hero-actions">
+            <span class="rail-meta" id="last-updated-label" aria-live="polite">Last synced: —</span>
+            <button type="button" class="btn btn-hero" id="refresh-now-btn">
+              <svg class="spin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+              <span>Refresh</span>
+            </button>
+          </div>
+        </header>
+
+        <main class="main-content" id="main-content">
+          <div id="alert-banner" class="alert-banner hidden" role="alert"></div>
+
+          <!-- VIEW: OVERVIEW -->
+          <section id="view-overview" class="view-panel active">
+            <div class="kpi-strip" id="overview-kpis"></div>
+
+            <div class="overview-grid">
+              <div class="panel ov-pcs">
+                <div class="panel-header">
+                  <div>
+                    <h2>Laboratory workstations</h2>
+                    <p class="panel-desc">Select a workstation to view software inventory, detected files, and session history</p>
+                  </div>
+                  <button type="button" class="link-btn" data-jump="computers">View table →</button>
+                </div>
+                <div id="overview-pc-grid" class="pc-grid"></div>
+              </div>
+
+              <div class="panel ov-status">
+                <div class="panel-header">
+                  <div>
+                    <h2>Lab status</h2>
+                    <p class="panel-desc">Workstation availability right now</p>
+                  </div>
+                </div>
+                <div id="overview-lab-status" class="lab-status"></div>
+              </div>
+
+              <div class="panel ov-events">
+                <div class="panel-header">
+                  <div>
+                    <h2>Event distribution</h2>
+                    <p class="panel-desc">Recorded totals across all agents</p>
+                  </div>
+                </div>
+                <div id="overview-event-breakdown" class="bar-list"></div>
+              </div>
+
+              <div class="panel ov-feed">
+                <div class="panel-header">
+                  <div>
+                    <h2>Recent activity</h2>
+                    <p class="panel-desc">Latest events received from laboratory agents</p>
+                  </div>
+                  <button type="button" class="link-btn" data-jump="events">Full audit log →</button>
+                </div>
+                <div class="feed" id="overview-recent-events"></div>
+              </div>
+
+              <div class="panel ov-files">
+                <div class="panel-header">
+                  <div>
+                    <h2>Top detected file types</h2>
+                    <p class="panel-desc">Files captured in watched folders</p>
+                  </div>
+                </div>
+                <div id="overview-file-types" class="bar-list"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- VIEW: COMPUTERS -->
+          <section id="view-computers" class="view-panel">
+            <div class="panel">
+              <div class="filter-bar">
+                <input type="search" id="computers-search" class="input-field" placeholder="Search computer name, IP, MAC, UUID, or active user..." aria-label="Search computers" />
+                <select id="computers-status-filter" class="select-field" aria-label="Filter by status">
+                  <option value="">All statuses</option>
+                  <option value="ONLINE">Online only</option>
+                  <option value="OFFLINE">Offline only</option>
+                </select>
+              </div>
+              <div class="table-wrap tall" id="computers-table-wrap"></div>
+              <div class="pagination-bar" id="computers-pagination"></div>
+            </div>
+          </section>
+
+          <!-- VIEW: SOFTWARE -->
+          <section id="view-software" class="view-panel">
+            <div class="subtab-bar" role="tablist" aria-label="Software report filter">
+              <button type="button" class="subtab software-subtab active" data-software-status="all">All reports</button>
+              <button type="button" class="subtab software-subtab" data-software-status="installed">Installed</button>
+              <button type="button" class="subtab software-subtab" data-software-status="uninstalled">Uninstalled</button>
+            </div>
+            <div class="panel">
+              <div class="filter-bar">
+                <input type="search" id="software-search" class="input-field" placeholder="Search software name, version, computer, or username..." aria-label="Search software" />
+                <select id="software-computer-filter" class="select-field computer-select" aria-label="Filter by computer">
+                  <option value="">All computers</option>
+                </select>
+                <select id="software-status-filter" class="select-field" aria-label="Filter by install state">
+                  <option value="all" selected>All (Install &amp; Uninstall)</option>
+                  <option value="installed">Installed only</option>
+                  <option value="uninstalled">Uninstalled only</option>
+                </select>
+              </div>
+              <div class="table-wrap tall" id="software-table-wrap"></div>
+              <div class="pagination-bar" id="software-pagination"></div>
+            </div>
+          </section>
+
+          <!-- VIEW: FILES -->
+          <section id="view-files" class="view-panel">
+            <div class="panel">
+              <div class="filter-bar">
+                <input type="search" id="files-search" class="input-field" placeholder="Search file name, folder path, user, or computer..." aria-label="Search files" />
+                <select id="files-computer-filter" class="select-field computer-select" aria-label="Filter by computer">
+                  <option value="">All computers</option>
+                </select>
+                <input type="text" id="files-ext-filter" class="input-field input-sm" placeholder="Extension (e.g. .exe)" aria-label="Filter by extension" />
+                <input type="date" id="files-date-from" class="input-field input-date" title="From date" aria-label="From date" />
+                <input type="date" id="files-date-to" class="input-field input-date" title="To date" aria-label="To date" />
+              </div>
+              <div class="table-wrap tall" id="files-table-wrap"></div>
+              <div class="pagination-bar" id="files-pagination"></div>
+            </div>
+          </section>
+
+          <!-- VIEW: EVENTS & SESSIONS -->
+          <section id="view-events" class="view-panel">
+            <div class="subtab-bar">
+              <button type="button" class="subtab active" data-subtab="events-log">Audit event log</button>
+              <button type="button" class="subtab" data-subtab="sessions-log">User login sessions</button>
+            </div>
+
+            <div id="subtab-events-log" class="panel">
+              <div class="filter-bar">
+                <input type="search" id="events-search" class="input-field" placeholder="Search event type, user, software, file, or computer..." aria-label="Search events" />
+                <select id="events-computer-filter" class="select-field computer-select" aria-label="Filter by computer">
+                  <option value="">All computers</option>
+                </select>
+                <select id="events-type-filter" class="select-field" aria-label="Filter by event type">
+                  <option value="">All event types</option>
+                  <option value="STUDENT_LOGIN">Student login</option>
+                  <option value="STUDENT_LOGOUT">Student logout</option>
+                  <option value="SOFTWARE_INSTALLED">Software installed</option>
+                  <option value="SOFTWARE_UNINSTALLED">Software uninstalled</option>
+                  <option value="FILE_DETECTED">File detected</option>
+                  <option value="SYSTEM_SHUTDOWN">System shutdown</option>
+                  <option value="SYSTEM_RESTART">System restart</option>
+                </select>
+                <input type="date" id="events-date-from" class="input-field input-date" aria-label="From date" />
+                <input type="date" id="events-date-to" class="input-field input-date" aria-label="To date" />
+              </div>
+              <div class="table-wrap tall" id="events-table-wrap"></div>
+              <div class="pagination-bar" id="events-pagination"></div>
+            </div>
+
+            <div id="subtab-sessions-log" class="panel hidden">
+              <div class="filter-bar">
+                <input type="search" id="sessions-search" class="input-field" placeholder="Search username or computer..." aria-label="Search sessions" />
+                <select id="sessions-computer-filter" class="select-field computer-select" aria-label="Filter by computer">
+                  <option value="">All computers</option>
+                </select>
+                <label class="toggle-control">
+                  <input type="checkbox" id="sessions-active-only" />
+                  <span>Active sessions only</span>
+                </label>
+              </div>
+              <div class="table-wrap tall" id="sessions-table-wrap"></div>
+              <div class="pagination-bar" id="sessions-pagination"></div>
+            </div>
+          </section>
+
+          <!-- VIEW: REPORTS -->
+          <section id="view-reports" class="view-panel">
+            <div class="panel report-builder">
+              <div class="filter-bar" style="margin-bottom:0">
+                <select id="report-computer-filter" class="select-field computer-select" aria-label="Filter by computer">
+                  <option value="">All computers</option>
+                </select>
+                <select id="report-type-filter" class="select-field" aria-label="Filter by event type">
+                  <option value="">All event types</option>
+                  <option value="STUDENT_LOGIN">Student login</option>
+                  <option value="STUDENT_LOGOUT">Student logout</option>
+                  <option value="SOFTWARE_INSTALLED">Software installed</option>
+                  <option value="SOFTWARE_UNINSTALLED">Software uninstalled</option>
+                  <option value="FILE_DETECTED">File detected</option>
+                  <option value="SYSTEM_SHUTDOWN">System shutdown</option>
+                  <option value="SYSTEM_RESTART">System restart</option>
+                </select>
+                <input type="text" id="report-username-filter" class="input-field input-sm" placeholder="Username filter" aria-label="Username filter" />
+                <input type="date" id="report-date-from" class="input-field input-date" aria-label="From date" />
+                <input type="date" id="report-date-to" class="input-field input-date" aria-label="To date" />
+                <button type="button" class="btn btn-primary" id="generate-report-btn">Generate report</button>
+                <button type="button" class="btn btn-secondary" id="export-csv-btn">Export CSV</button>
+                <button type="button" class="btn btn-secondary" id="print-report-btn">Print</button>
+              </div>
+            </div>
+
+            <div id="report-output" class="panel">
+              <div class="empty-state">Choose filters above and generate an activity report.</div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <!-- WORKSTATION DETAIL DRAWER -->
+  <div id="drawer-backdrop" class="drawer-backdrop hidden" aria-hidden="true"></div>
+  <aside id="computer-drawer" class="drawer hidden" aria-label="Computer details" role="dialog" aria-modal="true">
+    <div class="drawer-header">
+      <div>
+        <h2 id="drawer-pc-name">Computer details</h2>
+        <p id="drawer-pc-meta" class="mono-text"></p>
+      </div>
+      <button type="button" class="icon-close-btn" id="drawer-close-btn" aria-label="Close details">&times;</button>
+    </div>
+    <div id="drawer-body" class="drawer-body"></div>
+  </aside>
+
+  <!-- OPTIONAL ADMIN KEY MODAL (only shown if server requires X-Admin-Key) -->
+  <div id="admin-key-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="admin-key-title">
+    <div class="modal-card">
+      <h2 id="admin-key-title">Administrator key required</h2>
+      <p>This MonitorWatch server requires an administrator access key to view laboratory records.</p>
+      <form id="admin-key-form">
+        <input type="password" id="admin-key-input" class="input-field" placeholder="Enter X-Admin-Key" required />
+        <div class="modal-actions">
+          <button type="submit" class="btn btn-primary">Unlock dashboard</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-region" id="toast-region" aria-live="polite"></div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
